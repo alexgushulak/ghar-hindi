@@ -45,7 +45,16 @@ const speak = (w) => {
   u.rate = 0.78;
   speechSynthesis.speak(u);
 };
+const lessons = curriculum.levels.flatMap((level, i) =>
+  level.lessons.map((lesson, j) => ({
+    ...lesson,
+    level: i,
+    number: i + 1 + "." + (j + 1),
+    deck: "lesson:" + i + "-" + j,
+  })),
+);
 const options = [
+  ...lessons.map((l) => [l.deck, l.number + " · " + l.title]),
   ["all", "This experience"],
   ["today", "☀ Today’s plan"],
   ["due", "Due for review"],
@@ -71,6 +80,9 @@ const active = (p) =>
       (p.includeCore && coreIds.includes(w.id)),
   );
 function poolFor(deck, p) {
+  if (deck.startsWith("quick:")) return pick(deck.slice(6).split(","));
+  const lesson = lessons.find((l) => l.deck === deck);
+  if (lesson) return pick(lesson.cardIds);
   if (deck.startsWith("custom:")) return pick(deck.slice(7).split(","));
   const now = Date.now(),
     due = words.filter((w) => schedule(p.cards[w.id], p)?.due <= now),
@@ -314,6 +326,173 @@ function App() {
     </div>
   );
 }
+function QuickPractice({ p, dispatch, go, name }) {
+  const [manual, setManual] = useState(false);
+  const [chosen, setChosen] = useState([]);
+  const [query, setQuery] = useState("");
+  const pool = words.filter(
+    (w) => w.cat !== "Phrases" && w.experiences.includes(p.experience),
+  );
+  const matches = pool.filter((w) =>
+    [w.en, w.hi, w.ro].some((s) =>
+      s.toLowerCase().includes(query.trim().toLowerCase()),
+    ),
+  );
+  function start() {
+    const ids = manual
+      ? chosen
+      : shuffle(pool)
+          .slice(0, 10)
+          .map((w) => w.id);
+    go("cards", "quick:" + ids.join(","));
+  }
+  return (
+    <section className="hero quick">
+      <div className="hero-copy">
+        <div className="eyebrow">नमस्ते, {name.toUpperCase()} · ABOUT 10 MIN</div>
+        <h1>Quick practice</h1>
+        <p>Flip ten cards, then quiz yourself on the same words.</p>
+        <Select
+          label="Pick a theme"
+          value={p.experience}
+          items={experiences.map((e) => [e.id, e.icon + " " + e.name])}
+          onChange={(experience) => {
+            setChosen([]);
+            setQuery("");
+            dispatch("settings", { experience });
+          }}
+        />
+        <div className="path-actions">
+          <button
+            className="btn"
+            disabled={manual && chosen.length !== 10}
+            onClick={start}
+          >
+            Start 10 words →
+          </button>
+          <button className="link-btn" onClick={() => setManual(!manual)}>
+            {manual ? "Use a random set" : "Choose my words"}
+          </button>
+        </div>
+        {manual && (
+          <div className="word-picker">
+            <b>{chosen.length} / 10 selected</b>
+            <input
+              aria-label="Search theme"
+              placeholder="Search this theme"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <div>
+              {matches.map((w) => {
+                const checked = chosen.includes(w.id);
+                return (
+                  <label key={w.id}>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={!checked && chosen.length === 10}
+                      onChange={() =>
+                        setChosen(
+                          checked
+                            ? chosen.filter((id) => id !== w.id)
+                            : [...chosen, w.id],
+                        )
+                      }
+                    />
+                    {w.en} · {w.ro}
+                  </label>
+                );
+              })}
+              {!matches.length && "No matches in this theme."}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="home-illustration" aria-hidden="true">
+        <span>घर</span>
+        <small>{experiences.find((e) => e.id === p.experience)?.hi}</small>
+      </div>
+    </section>
+  );
+}
+
+function LearningPath({ p, go }) {
+  const practiced = (id) => p.cards[id]?.reviews || p.cards[id]?.quizAttempts;
+  const next = lessons.find((l) => !l.cardIds.every(practiced));
+  const [open, setOpen] = useState(next?.level ?? 0);
+  return (
+    <section className="course">
+      <div className="section-head">
+        <h2>Your learning path</h2>
+        {next && (
+          <button className="link-btn" onClick={() => go("cards", next.deck)}>
+            Next · {next.title} →
+          </button>
+        )}
+      </div>
+      {curriculum.levels.map(({ title, focus }, i) => {
+        const group = lessons.filter((l) => l.level === i);
+        const ids = group.flatMap((l) => l.cardIds);
+        return (
+          <div key={title} className="course-level">
+            <button
+              className="level-toggle"
+              aria-expanded={open === i}
+              onClick={() => setOpen(open === i ? -1 : i)}
+            >
+              <span>
+                <b>
+                  {i + 1}. {title}
+                </b>
+                <small>{focus}</small>
+              </span>
+              <small>
+                {ids.filter(practiced).length}/{ids.length} practiced{" "}
+                {open === i ? "−" : "+"}
+              </small>
+            </button>
+            {open === i && (
+              <div className="lesson-grid">
+                {group.map((l) => (
+                  <article key={l.deck}>
+                    <small>
+                      Lesson {l.number} · {l.cardIds.filter(practiced).length}/
+                      {l.cardIds.length} practiced
+                    </small>
+                    <h3>{l.title}</h3>
+                    <p>{l.prompt}</p>
+                    <details>
+                      <summary>Check your answer</summary>
+                      <b lang="hi">{l.hi}</b>
+                      <br />
+                      {l.ro}
+                    </details>
+                    <div className="path-actions">
+                      <button
+                        className="btn"
+                        onClick={() => go("cards", l.deck)}
+                      >
+                        Flashcards
+                      </button>
+                      <button
+                        className="link-btn"
+                        onClick={() => go("quiz", l.deck)}
+                      >
+                        Quiz →
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
 function Studio({ name, onSwitch }) {
   const { p, dispatch, status, pending, retry } = useProfile(name);
   const [page, setPage] = useState("home"),
@@ -439,39 +618,39 @@ function Studio({ name, onSwitch }) {
             </span>
           </div>
         </header>
-        <div className="world-picker">
-          <Select
-            label="YOUR WORLD"
-            value={p.experience}
-            items={experiences.map((e) => [e.id, e.icon + " " + e.name])}
-            onChange={(v) => dispatch("settings", { experience: v })}
-          />
-          <label className="core-check">
-            <input
-              type="checkbox"
-              checked={p.includeCore}
-              onChange={(e) =>
-                dispatch("settings", { includeCore: e.target.checked })
-              }
-            />{" "}
-            Include everyday essentials
-          </label>
-        </div>
+        {page !== "home" &&
+          !(
+            (page === "cards" || page === "quiz") &&
+            deck.startsWith("quick:")
+          ) && (
+            <div className="world-picker">
+              <Select
+                label="YOUR WORLD"
+                value={p.experience}
+                items={experiences.map((e) => [e.id, e.icon + " " + e.name])}
+                onChange={(v) => dispatch("settings", { experience: v })}
+              />
+              <label className="core-check">
+                <input
+                  type="checkbox"
+                  checked={p.includeCore}
+                  onChange={(e) =>
+                    dispatch("settings", { includeCore: e.target.checked })
+                  }
+                />{" "}
+                Include everyday essentials
+              </label>
+            </div>
+          )}
         {page === "home" && (
           <>
-            <div className="hero">
-              <div className="hero-copy">
-                <div className="eyebrow">नमस्ते, {name.toUpperCase()}</div>
-                <h1>{ex.title}</h1>
-                <p>{ex.blurb}</p>
-                <button className="btn" onClick={() => go("cards", "today")}>
-                  Start today’s practice →
-                </button>
-              </div>
-              <div className="home-illustration" aria-hidden="true">
-                <span>घर</span>
-                <small>{ex.hi}</small>
-              </div>
+            <QuickPractice p={p} name={name} dispatch={dispatch} go={go} />
+            <LearningPath p={p} go={go} />
+            <div className="section-head">
+              <h2>Daily review</h2>
+              <button className="link-btn" onClick={() => go("cards", "today")}>
+                Start today’s practice →
+              </button>
             </div>
             <div className="metrics">
               <Metric
@@ -581,7 +760,13 @@ function Studio({ name, onSwitch }) {
           </>
         )}
         {page === "cards" && (
-          <Flashcards p={p} dispatch={dispatch} deck={deck} setDeck={setDeck} />
+          <Flashcards
+            go={go}
+            p={p}
+            dispatch={dispatch}
+            deck={deck}
+            setDeck={setDeck}
+          />
         )}
         {page === "quiz" && (
           <Quiz p={p} dispatch={dispatch} initialDeck={deck} />
@@ -670,11 +855,15 @@ function Scheduler({ p, dispatch }) {
     </div>
   );
 }
-function Flashcards({ p, dispatch, deck, setDeck }) {
+function Flashcards({ p, dispatch, deck, setDeck, go }) {
+  const quick = deck.startsWith("quick:");
+  const [rated, setRated] = useState([]);
+  const guided = quick || deck.startsWith("lesson:");
   const [queue, setQueue] = useState(() => poolFor(deck, p)),
     [i, setI] = useState(0),
     [flip, setFlip] = useState(false);
   useEffect(() => {
+    setRated([]);
     setQueue(poolFor(deck, p));
     setI(0);
     setFlip(false);
@@ -697,6 +886,22 @@ function Flashcards({ p, dispatch, deck, setDeck }) {
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [queue.length, w]);
+  if (guided && queue.length && rated.length === queue.length) {
+    return (
+      <section className="panel">
+        <div className="eyebrow">PRACTICE COMPLETE</div>
+        <h2>You rated all {queue.length} cards.</h2>
+        <div className="path-actions">
+          <button className="btn" onClick={() => go("quiz", deck)}>
+            Quiz these cards →
+          </button>
+          <button className="link-btn" onClick={() => go("home")}>
+            Back home
+          </button>
+        </div>
+      </section>
+    );
+  }
   return (
     <>
       <div className="headline">
@@ -704,22 +909,37 @@ function Flashcards({ p, dispatch, deck, setDeck }) {
         <h1>Your flashcards.</h1>
         <p>Flip, remember, and rate how well you knew it.</p>
       </div>
-      <Scheduler p={p} dispatch={dispatch} />
+      {!guided && <Scheduler p={p} dispatch={dispatch} />}
       <div className="study-wrap">
+        {guided && (
+          <div className="path-actions">
+            <b>
+              {rated.length} / {queue.length} rated
+            </b>
+            <button className="btn" onClick={() => go("quiz", deck)}>
+              Quiz these cards →
+            </button>
+            <button className="link-btn" onClick={() => go("home")}>
+              Back home
+            </button>
+          </div>
+        )}
         <Select
           label="Choose your deck"
           value={deck}
           onChange={setDeck}
           items={
-            deck.startsWith("custom:")
-              ? [
-                  [
-                    "custom:" + queue.map((w) => w.id).join(","),
-                    "Your filtered collection",
-                  ],
-                  ...options,
-                ]
-              : options
+            quick
+              ? [[deck, "Quick practice · 10 words"], ...options]
+              : deck.startsWith("custom:")
+                ? [
+                    [
+                      "custom:" + queue.map((w) => w.id).join(","),
+                      "Your filtered collection",
+                    ],
+                    ...options,
+                  ]
+                : options
           }
         />
         <div className="study-meta">
@@ -772,6 +992,7 @@ function Flashcards({ p, dispatch, deck, setDeck }) {
               className={"btn " + cls}
               disabled={!flip || !w}
               onClick={() => {
+                if (guided && !rated.includes(w.id)) setRated([...rated, w.id]);
                 dispatch("review", { id: w.id, rate });
                 advance(1);
               }}
@@ -810,7 +1031,10 @@ function Flashcards({ p, dispatch, deck, setDeck }) {
 }
 function Quiz({ p, dispatch, initialDeck = "all", grammarMode }) {
   const [deck, setDeck] = useState(
-      options.some(([id]) => id === initialDeck) ? initialDeck : "all",
+      initialDeck.startsWith("quick:") ||
+        options.some(([id]) => id === initialDeck)
+        ? initialDeck
+        : "all",
     ),
     [format, setFormat] = useState("typing"),
     [length, setLength] = useState("10"),
@@ -952,7 +1176,11 @@ function Quiz({ p, dispatch, initialDeck = "all", grammarMode }) {
                   label="What to practice"
                   value={deck}
                   onChange={setDeck}
-                  items={options}
+                  items={
+                    initialDeck.startsWith("quick:")
+                      ? [[initialDeck, "Quick practice · 10 words"], ...options]
+                      : options
+                  }
                 />
                 <Select
                   label="Answer format"

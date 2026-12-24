@@ -70,3 +70,23 @@ test("Hindi, Roman aliases and original grammar evaluation", () => {
   );
   assert.equal(form.hi, "मैं खाता हूँ");
 });
+
+test("guided lessons and quick sessions have usable decks", () => {
+  const ids = new Set(c.words.map((w) => w.id));
+  assert.equal(c.levels.length, 8);
+  for (const level of c.levels) {
+    assert.equal(level.lessons.length, 3);
+    for (const lesson of level.lessons) {
+      assert.ok(lesson.prompt && lesson.hi && lesson.ro);
+      assert.ok(lesson.cardIds.every((id) => ids.has(id)));
+      assert.ok(new Set(lesson.cardIds).size >= 4);
+    }
+  }
+  for (const theme of c.experiences) {
+    assert.ok(
+      c.words.filter(
+        (w) => w.experiences.includes(theme.id) && w.cat !== "Phrases",
+      ).length >= 10,
+    );
+  }
+});
