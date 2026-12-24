@@ -21,7 +21,6 @@ import {
 import "./original.css";
 import "./styles.css";
 const {
-  words,
   experiences,
   coreIds,
   frequencyIds,
@@ -32,8 +31,6 @@ const {
   pronouns,
   tenses,
 } = curriculum;
-const byId = new Map(words.map((w) => [w.id, w]));
-const pick = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5);
 const speak = (w) => {
   if (!window.speechSynthesis)
@@ -47,11 +44,28 @@ const speak = (w) => {
 const lessons = curriculum.levels.flatMap((level, i) =>
   level.lessons.map((lesson, j) => ({
     ...lesson,
+    cardIds: [...lesson.cardIds, lesson.id],
     level: i,
     number: i + 1 + "." + (j + 1),
     deck: "lesson:" + i + "-" + j,
   })),
 );
+const words = [
+  ...curriculum.words,
+  ...curriculum.lessonWords,
+  ...lessons.map(({ id, en, hi, ro, note }) => ({
+    id,
+    en,
+    hi,
+    ro,
+    note,
+    cat: "Phrases",
+    alts: [],
+    experiences: [],
+  })),
+];
+const byId = new Map(words.map((w) => [w.id, w]));
+const pick = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
 const options = [
   ...lessons.map((l) => [l.deck, l.number + " · " + l.title]),
   ["all", "All cards"],
@@ -78,14 +92,15 @@ const filters = [
   ...experiences.map((e) => ["topic:" + e.id, e.icon + " " + e.name]),
 ];
 function collection(key) {
-  if (key.startsWith("level:"))
+  if (key.startsWith("level:")) {
+    const level = curriculum.levels[Number(key.slice(6))];
     return pick([
-      ...new Set(
-        curriculum.levels[Number(key.slice(6))].lessons.flatMap(
-          (l) => l.cardIds,
-        ),
-      ),
+      ...new Set([
+        ...level.relatedIds,
+        ...level.lessons.flatMap((l) => [...l.cardIds, l.id]),
+      ]),
     ]);
+  }
   if (key.startsWith("topic:"))
     return words.filter((w) => w.experiences.includes(key.slice(6)));
   return words;
@@ -438,73 +453,61 @@ function QuickPractice({ go, name }) {
 function LearningPath({ p, go }) {
   const practiced = (id) => p.cards[id]?.reviews || p.cards[id]?.quizAttempts;
   const next = nextLesson(p);
-  const [open, setOpen] = useState(next?.level ?? 0);
+
   return (
     <section className="course">
       <div className="section-head">
-        <h2>Your learning path</h2>
+        <h2>Curriculum</h2>
         {next && (
           <button className="link-btn" onClick={() => go("cards", next.deck)}>
-            Next · {next.title} →
+            Next · {next.number} {next.title} →
           </button>
         )}
       </div>
       {curriculum.levels.map(({ title, focus }, i) => {
         const group = lessons.filter((l) => l.level === i);
-        const ids = group.flatMap((l) => l.cardIds);
         return (
-          <div key={title} className="course-level">
-            <button
-              className="level-toggle"
-              aria-expanded={open === i}
-              onClick={() => setOpen(open === i ? -1 : i)}
-            >
-              <span>
-                <b>
-                  {i + 1}. {title}
-                </b>
-                <small>{focus}</small>
-              </span>
-              <small>
-                {ids.filter(practiced).length}/{ids.length} practiced{" "}
-                {open === i ? "−" : "+"}
-              </small>
-            </button>
-            {open === i && (
-              <div className="lesson-grid">
-                {group.map((l) => (
-                  <article key={l.deck}>
-                    <small>
-                      Lesson {l.number} · {l.cardIds.filter(practiced).length}/
-                      {l.cardIds.length} practiced
-                    </small>
-                    <h3>{l.title}</h3>
-                    <p>{l.prompt}</p>
-                    <details>
-                      <summary>Check your answer</summary>
-                      <b lang="hi">{l.hi}</b>
-                      <br />
-                      {l.ro}
-                    </details>
-                    <div className="path-actions">
-                      <button
-                        className="btn"
-                        onClick={() => go("cards", l.deck)}
-                      >
-                        Flashcards
-                      </button>
-                      <button
-                        className="link-btn"
-                        onClick={() => go("quiz", l.deck)}
-                      >
-                        Quiz →
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
+          <section key={title} className="course-level">
+            <header>
+              <h3>
+                {i + 1}. {title}
+              </h3>
+              <small>{focus}</small>
+            </header>
+            {group.map((l) => (
+              <details className="lesson" key={l.deck}>
+                <summary>
+                  <b>{l.number}</b>
+                  <span>{l.title}</span>
+                  <small>
+                    {l === next
+                      ? "Up next"
+                      : l.cardIds.every(practiced)
+                        ? "Practiced ✓"
+                        : null}
+                  </small>
+                </summary>
+                <article>
+                  <small>
+                    {l.cardIds.filter(practiced).length} of {l.cardIds.length}{" "}
+                    cards practiced
+                  </small>
+                  <p>{l.en}</p>
+                  <div className="path-actions">
+                    <button className="btn" onClick={() => go("cards", l.deck)}>
+                      Flashcards
+                    </button>
+                    <button
+                      className="link-btn"
+                      onClick={() => go("quiz", l.deck)}
+                    >
+                      Quiz →
+                    </button>
+                  </div>
+                </article>
+              </details>
+            ))}
+          </section>
         );
       })}
     </section>
@@ -642,6 +645,13 @@ function Studio({ name, onSwitch }) {
                 <b>{due.length ? due.length + " due →" : "All caught up ✓"}</b>
               </button>
             </div>
+            <button
+              className="link-btn curriculum-link"
+              onClick={() => go("path")}
+            >
+              View curriculum · {curriculum.levels.length} levels,{" "}
+              {lessons.length} lessons →
+            </button>
           </>
         )}
         {page === "path" && <LearningPath p={p} go={go} />}
@@ -867,7 +877,11 @@ function Flashcards({ p, dispatch, deck, setDeck, go }) {
           <span>
             {w ? `Card ${i + 1} of ${queue.length}` : "All caught up"}
           </span>
-          <span className="tag">{w?.cat || "REVIEW"}</span>
+          <span className="tag">
+            {w?.id.startsWith("lesson_sentence_")
+              ? "Sentence"
+              : w?.cat || "REVIEW"}
+          </span>
         </div>
         <button
           className={"study-card " + (flip ? "flipped" : "")}

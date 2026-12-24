@@ -6,44 +6,95 @@
       "lessons": [
         {
           "title": "Say hello",
-          "prompt": "Use aap for respectful greetings. How would you ask a man how he is?",
-          "hi": "नमस्ते, आप कैसे हैं?",
-          "ro": "Namaste, aap kaise hain?",
           "cardIds": [
             "core_123",
-            "core_124",
-            "core_125",
-            "core_071",
-            "core_153"
-          ]
+            "core_002",
+            "core_024",
+            "freq_022"
+          ],
+          "id": "lesson_sentence_1_1",
+          "note": "Use aap for respectful greetings.",
+          "hi": "नमस्ते, आप कैसे हैं?",
+          "ro": "Namaste, aap kaise hain?",
+          "en": "Hello, how are you?"
         },
         {
           "title": "Choose a pronoun",
-          "prompt": "Use tum with a friend and aap for respect. Ask a friend where they are.",
-          "hi": "तुम कहाँ हो?",
-          "ro": "Tum kahaan ho?",
           "cardIds": [
-            "core_001",
-            "core_002",
             "core_003",
-            "core_004",
-            "core_005",
-            "core_007"
-          ]
+            "core_021",
+            "freq_051"
+          ],
+          "id": "lesson_sentence_1_2",
+          "note": "Use tum with a friend and aap for respect.",
+          "hi": "तुम कहाँ हो?",
+          "ro": "Tum kahan ho?",
+          "en": "Where are you?"
         },
         {
-          "title": "Build a sentence",
-          "prompt": "Put the verb last. Say “I am at home.”",
+          "title": "Say where you are",
+          "cardIds": [
+            "core_001",
+            "home",
+            "core_057",
+            "lesson_word_hoon"
+          ],
+          "id": "lesson_sentence_1_3",
+          "note": "Ghar par means “at home”. Put hoon at the end.",
           "hi": "मैं घर पर हूँ।",
           "ro": "Main ghar par hoon.",
+          "en": "I am at home."
+        },
+        {
+          "title": "Say how you feel",
           "cardIds": [
-            "home",
-            "core_056",
-            "hom_come",
+            "core_001",
             "happy",
-            "core_160"
-          ]
+            "lesson_word_hoon"
+          ],
+          "id": "lesson_sentence_1_4",
+          "note": "Use main with hoon to describe yourself.",
+          "hi": "मैं खुश हूँ।",
+          "ro": "Main khush hoon.",
+          "en": "I am happy."
+        },
+        {
+          "title": "Say where we are",
+          "cardIds": [
+            "core_004",
+            "home",
+            "core_057",
+            "freq_022"
+          ],
+          "id": "lesson_sentence_1_5",
+          "note": "Hum takes hain.",
+          "hi": "हम घर पर हैं।",
+          "ro": "Hum ghar par hain.",
+          "en": "We are at home."
         }
+      ],
+      "relatedIds": [
+        "core_123",
+        "core_124",
+        "core_125",
+        "core_071",
+        "core_153",
+        "core_001",
+        "core_002",
+        "core_003",
+        "core_004",
+        "core_005",
+        "core_007",
+        "home",
+        "core_056",
+        "hom_come",
+        "happy",
+        "core_160",
+        "sad",
+        "tiredm",
+        "tiredf",
+        "hom_room",
+        "hom_kitchen"
       ]
     },
     {
@@ -52,49 +103,103 @@
       "lessons": [
         {
           "title": "Introduce yourself",
-          "prompt": "Use mera with naam. Say “My name is Alex.”",
+          "cardIds": [
+            "core_010",
+            "core_073",
+            "lesson_word_alex",
+            "freq_001"
+          ],
+          "id": "lesson_sentence_2_1",
+          "note": "Use mera with naam.",
           "hi": "मेरा नाम एलेक्स है।",
           "ro": "Mera naam Alex hai.",
-          "cardIds": [
-            "core_073",
-            "core_013",
-            "core_126",
-            "core_010",
-            "core_127",
-            "nicetomeet"
-          ]
+          "en": "My name is Alex."
         },
         {
           "title": "Share your age",
-          "prompt": "Use saal for years and ka or ki for the speaker’s gender. Say “I am 25” as a woman.",
+          "cardIds": [
+            "core_001",
+            "lesson_word_pachchees",
+            "core_092",
+            "freq_004",
+            "lesson_word_hoon"
+          ],
+          "id": "lesson_sentence_2_2",
+          "note": "Use saal for years and ka or ki for the speaker’s gender.",
           "hi": "मैं पच्चीस साल की हूँ।",
           "ro": "Main pachchees saal ki hoon.",
-          "cardIds": [
-            "core_092",
-            "core_047",
-            "core_048",
-            "core_049",
-            "core_050",
-            "core_051",
-            "core_052"
-          ]
+          "en": "I am 25 years old."
         },
         {
           "title": "Meet the family",
-          "prompt": "Match mera or meri to the relative. Say “This is my sister.”",
+          "cardIds": [
+            "core_006",
+            "core_011",
+            "sister",
+            "freq_001"
+          ],
+          "id": "lesson_sentence_2_3",
+          "note": "Match mera or meri to the relative.",
           "hi": "यह मेरी बहन है।",
           "ro": "Yeh meri behen hai.",
+          "en": "This is my sister."
+        },
+        {
+          "title": "Introduce a brother",
           "cardIds": [
-            "family",
-            "mother",
-            "father",
+            "core_006",
+            "core_010",
             "brother",
-            "sister",
+            "freq_001"
+          ],
+          "id": "lesson_sentence_2_4",
+          "note": "Use mera with a masculine singular noun like bhai.",
+          "hi": "यह मेरा भाई है।",
+          "ro": "Yeh mera bhai hai.",
+          "en": "This is my brother."
+        },
+        {
+          "title": "Talk about your parents",
+          "cardIds": [
             "core_011",
-            "twobrothers",
-            "friend"
-          ]
+            "mother",
+            "home",
+            "core_057",
+            "freq_022"
+          ],
+          "id": "lesson_sentence_2_5",
+          "note": "Use hain to show respect when talking about your mother.",
+          "hi": "मेरी माँ घर पर हैं।",
+          "ro": "Meri maa ghar par hain.",
+          "en": "My mother is at home."
         }
+      ],
+      "relatedIds": [
+        "core_073",
+        "core_013",
+        "core_126",
+        "core_010",
+        "core_127",
+        "nicetomeet",
+        "core_092",
+        "core_047",
+        "core_048",
+        "core_049",
+        "core_050",
+        "core_051",
+        "core_052",
+        "family",
+        "mother",
+        "father",
+        "brother",
+        "sister",
+        "core_011",
+        "twobrothers",
+        "friend",
+        "youngerbrother",
+        "elderbrother",
+        "parents",
+        "home"
       ]
     },
     {
@@ -103,48 +208,105 @@
       "lessons": [
         {
           "title": "Use common verbs",
-          "prompt": "Put the object before the verb. Say “I drink water” as a man.",
+          "cardIds": [
+            "core_001",
+            "water",
+            "lesson_word_peeta",
+            "lesson_word_hoon"
+          ],
+          "id": "lesson_sentence_3_1",
+          "note": "Put the object before the verb.",
           "hi": "मैं पानी पीता हूँ।",
           "ro": "Main paani peeta hoon.",
-          "cardIds": [
-            "toeat",
-            "todrink",
-            "togo",
-            "tocome",
-            "tospeak",
-            "tosleep",
-            "water"
-          ]
+          "en": "I drink water."
         },
         {
           "title": "Describe a routine",
-          "prompt": "Use -ta or -ti for habits. Say “I drink tea in the morning” as a woman.",
+          "cardIds": [
+            "core_001",
+            "core_086",
+            "tea",
+            "lesson_word_peeti",
+            "lesson_word_hoon"
+          ],
+          "id": "lesson_sentence_3_2",
+          "note": "Use -ta or -ti for habits.",
           "hi": "मैं सुबह चाय पीती हूँ।",
           "ro": "Main subah chai peeti hoon.",
-          "cardIds": [
-            "core_086",
-            "core_087",
-            "core_088",
-            "core_089",
-            "core_064",
-            "core_065",
-            "tea"
-          ]
+          "en": "I drink tea in the morning."
         },
         {
           "title": "Talk about right now",
-          "prompt": "Use raha or rahi for an ongoing action. Say “I am learning Hindi” as a woman.",
+          "cardIds": [
+            "core_001",
+            "freq_451",
+            "lesson_word_seekh",
+            "freq_166",
+            "lesson_word_hoon"
+          ],
+          "id": "lesson_sentence_3_3",
+          "note": "Use raha or rahi for an ongoing action.",
           "hi": "मैं हिंदी सीख रही हूँ।",
           "ro": "Main Hindi seekh rahi hoon.",
+          "en": "I am learning Hindi."
+        },
+        {
+          "title": "Talk about breakfast",
           "cardIds": [
-            "core_030",
-            "core_131",
-            "core_143",
-            "core_144",
-            "core_178",
-            "core_179"
-          ]
+            "core_001",
+            "core_086",
+            "freq_403",
+            "freq_158",
+            "lesson_word_hoon"
+          ],
+          "id": "lesson_sentence_3_4",
+          "note": "Naashta karna means “to have breakfast”.",
+          "hi": "मैं सुबह नाश्ता करता हूँ।",
+          "ro": "Main subah naashta karta hoon.",
+          "en": "I have breakfast in the morning."
+        },
+        {
+          "title": "Describe a meal in progress",
+          "cardIds": [
+            "core_004",
+            "cook_rice",
+            "lesson_word_kha",
+            "freq_167",
+            "freq_022"
+          ],
+          "id": "lesson_sentence_3_5",
+          "note": "Use rahe hain for an action a mixed group is doing now.",
+          "hi": "हम चावल खा रहे हैं।",
+          "ro": "Hum chaawal kha rahe hain.",
+          "en": "We are eating rice."
         }
+      ],
+      "relatedIds": [
+        "toeat",
+        "todrink",
+        "togo",
+        "tocome",
+        "tospeak",
+        "tosleep",
+        "water",
+        "core_086",
+        "core_087",
+        "core_088",
+        "core_089",
+        "core_064",
+        "core_065",
+        "tea",
+        "core_030",
+        "core_131",
+        "core_143",
+        "core_144",
+        "core_178",
+        "core_179",
+        "freq_403",
+        "food",
+        "cook_rice",
+        "tocook",
+        "hom_kitchen"
       ]
     },
     {
@@ -153,50 +315,103 @@
       "lessons": [
         {
           "title": "Ask a question",
-          "prompt": "Replace the missing information with a question word. Ask “Where is the bus?”",
-          "hi": "बस कहाँ है?",
-          "ro": "Bas kahaan hai?",
           "cardIds": [
-            "core_019",
-            "core_020",
+            "core_099",
             "core_021",
-            "core_022",
-            "core_023",
-            "core_024",
-            "core_171"
-          ]
+            "freq_001"
+          ],
+          "id": "lesson_sentence_4_1",
+          "note": "Replace the missing information with a question word.",
+          "hi": "बस कहाँ है?",
+          "ro": "Bus kahan hai?",
+          "en": "Where is the bus?"
         },
         {
           "title": "Find your way",
-          "prompt": "Use the polite ending -iye for directions. Say “Go straight, then turn left.”",
+          "cardIds": [
+            "lesson_word_seedhe",
+            "lesson_word_jaiye",
+            "freq_043",
+            "lesson_word_baayen",
+            "lesson_word_mudiye"
+          ],
+          "id": "lesson_sentence_4_2",
+          "note": "Use the polite ending -iye for directions.",
           "hi": "सीधे जाइए, फिर बाएँ मुड़िए।",
           "ro": "Seedhe jaiye, phir baayen mudiye.",
-          "cardIds": [
-            "vac_station",
-            "core_096",
-            "vac_which",
-            "vac_howfar",
-            "sentence_044_tum",
-            "sentence_045_tum",
-            "sentence_049_tum"
-          ]
+          "en": "Go straight, then turn left."
         },
         {
           "title": "Shop with numbers",
-          "prompt": "Use kitne for a count of masculine items. Ask for two tickets politely.",
+          "cardIds": [
+            "core_048",
+            "vac_ticket",
+            "lesson_word_dijiye"
+          ],
+          "id": "lesson_sentence_4_3",
+          "note": "Put the number before the item and finish with dijiye for a polite request.",
           "hi": "दो टिकट दीजिए।",
           "ro": "Do ticket dijiye.",
+          "en": "Please give me two tickets."
+        },
+        {
+          "title": "Find the market",
           "cardIds": [
-            "core_026",
-            "core_027",
-            "shop_price",
-            "shop_money",
-            "shop_howmuch",
-            "shop_discount",
-            "shop_smaller",
-            "shop_buy"
-          ]
+            "shop_market",
+            "core_021",
+            "freq_001"
+          ],
+          "id": "lesson_sentence_4_4",
+          "note": "Name the place first and put kahaan before hai.",
+          "hi": "बाज़ार कहाँ है?",
+          "ro": "Bazaar kahan hai?",
+          "en": "Where is the market?"
+        },
+        {
+          "title": "Ask the price",
+          "cardIds": [
+            "core_006",
+            "lesson_word_shirt",
+            "lesson_word_kitne",
+            "freq_004",
+            "freq_001"
+          ],
+          "id": "lesson_sentence_4_5",
+          "note": "Shirt is feminine here, so ask kitne ki.",
+          "hi": "यह शर्ट कितने की है?",
+          "ro": "Yeh shirt kitne ki hai?",
+          "en": "How much is this shirt?"
         }
+      ],
+      "relatedIds": [
+        "core_019",
+        "core_020",
+        "core_021",
+        "core_022",
+        "core_023",
+        "core_024",
+        "core_171",
+        "vac_station",
+        "core_096",
+        "vac_which",
+        "vac_howfar",
+        "sentence_044_tum",
+        "sentence_045_tum",
+        "sentence_049_tum",
+        "core_026",
+        "core_027",
+        "shop_price",
+        "shop_money",
+        "shop_howmuch",
+        "shop_discount",
+        "shop_smaller",
+        "shop_buy",
+        "shop_market",
+        "vac_map",
+        "vac_near",
+        "vac_far",
+        "shop_shirt",
+        "shop_expensive"
       ]
     },
     {
@@ -205,52 +420,98 @@
       "lessons": [
         {
           "title": "Order a meal",
-          "prompt": "Use dijiye for polite requests. Ask for a glass of water.",
+          "cardIds": [
+            "core_047",
+            "freq_483",
+            "water",
+            "lesson_word_dijiye"
+          ],
+          "id": "lesson_sentence_5_1",
+          "note": "Use dijiye for polite requests.",
           "hi": "एक गिलास पानी दीजिए।",
           "ro": "Ek gilaas paani dijiye.",
-          "cardIds": [
-            "res_menu",
-            "res_bill",
-            "res_bring",
-            "res_veg",
-            "res_spiceq",
-            "res_billq",
-            "res_water"
-          ]
+          "en": "Please give me a glass of water."
         },
         {
           "title": "Cook together",
-          "prompt": "Put the ingredient before the instruction. Ask a friend to add a little salt.",
+          "cardIds": [
+            "core_042",
+            "cook_salt",
+            "lesson_word_daalo"
+          ],
+          "id": "lesson_sentence_5_2",
+          "note": "Put the ingredient before the instruction.",
           "hi": "थोड़ा नमक डालो।",
           "ro": "Thoda namak daalo.",
-          "cardIds": [
-            "cook_onion",
-            "cook_salt",
-            "cook_rice",
-            "cook_add",
-            "cook_chop",
-            "cook_mix",
-            "cook_low"
-          ]
+          "en": "Add a little salt."
         },
         {
           "title": "Around the house",
-          "prompt": "Change karo to kijiye for respect. Ask someone politely to close the door.",
-          "hi": "दरवाज़ा बंद कीजिए।",
-          "ro": "Darwaaza band kijiye.",
           "cardIds": [
             "hom_door",
-            "hom_window",
+            "freq_201",
+            "lesson_word_kijiye"
+          ],
+          "id": "lesson_sentence_5_3",
+          "note": "Change karo to kijiye for respect.",
+          "hi": "दरवाज़ा बंद कीजिए।",
+          "ro": "Darwaaza band kijiye.",
+          "en": "Please close the door."
+        },
+        {
+          "title": "Ask for the bill",
+          "cardIds": [
+            "freq_042",
+            "res_bill",
+            "lesson_word_laaiye"
+          ],
+          "id": "lesson_sentence_5_4",
+          "note": "Use laaiye to make a polite request.",
+          "hi": "अब बिल लाइए।",
+          "ro": "Ab bill laaiye.",
+          "en": "Please bring the bill now."
+        },
+        {
+          "title": "Find the keys",
+          "cardIds": [
             "hom_key",
-            "hom_keyq",
-            "sentence_020_tum",
-            "sentence_020_aap",
-            "sentence_022_tum",
             "hom_kitchen",
-            "res_plate",
-            "res_spoon"
-          ]
+            "core_056",
+            "freq_001"
+          ],
+          "id": "lesson_sentence_5_5",
+          "note": "Put mein after the place to say “in”.",
+          "hi": "चाबी रसोई में है।",
+          "ro": "Chaabi rasoi mein hai.",
+          "en": "The key is in the kitchen."
         }
+      ],
+      "relatedIds": [
+        "res_menu",
+        "res_bill",
+        "res_bring",
+        "res_veg",
+        "res_spiceq",
+        "res_billq",
+        "res_water",
+        "cook_onion",
+        "cook_salt",
+        "cook_rice",
+        "cook_add",
+        "cook_chop",
+        "cook_mix",
+        "cook_low",
+        "hom_door",
+        "hom_window",
+        "hom_key",
+        "hom_keyq",
+        "sentence_020_tum",
+        "sentence_020_aap",
+        "sentence_022_tum",
+        "hom_kitchen",
+        "res_plate",
+        "res_spoon",
+        "hom_room"
       ]
     },
     {
@@ -259,50 +520,98 @@
       "lessons": [
         {
           "title": "Talk about tomorrow",
-          "prompt": "The verb tells you whether kal means yesterday or tomorrow. Say “I will come tomorrow” as a man.",
+          "cardIds": [
+            "core_001",
+            "core_032",
+            "lesson_word_aaunga"
+          ],
+          "id": "lesson_sentence_6_1",
+          "note": "The verb tells you whether kal means yesterday or tomorrow.",
           "hi": "मैं कल आऊँगा।",
           "ro": "Main kal aaunga.",
-          "cardIds": [
-            "core_031",
-            "core_032",
-            "calllater",
-            "core_180",
-            "core_187"
-          ]
+          "en": "I will come tomorrow."
         },
         {
           "title": "Invite a friend",
-          "prompt": "Use chalein to suggest going together. Ask “Shall we go tomorrow?”",
+          "cardIds": [
+            "core_032",
+            "lesson_word_chalein"
+          ],
+          "id": "lesson_sentence_6_2",
+          "note": "Use chalein to suggest going together.",
           "hi": "कल चलें?",
           "ro": "Kal chalein?",
-          "cardIds": [
-            "fri_weekend",
-            "fri_free",
-            "fri_where",
-            "fri_come",
-            "fri_see",
-            "sentence_051_tum",
-            "fri_plan",
-            "fri_movie",
-            "fri_message",
-            "tomeet"
-          ]
+          "en": "Shall we go tomorrow?"
         },
         {
           "title": "Share preferences",
-          "prompt": "Start with mujhe for what you like. Say “I like coffee.”",
-          "hi": "मुझे कॉफ़ी पसंद है।",
-          "ro": "Mujhe coffee pasand hai.",
           "cardIds": [
             "core_008",
-            "tolike",
-            "core_161",
-            "core_162",
-            "core_035",
             "fri_coffee",
-            "wanttea"
-          ]
+            "freq_220",
+            "freq_001"
+          ],
+          "id": "lesson_sentence_6_3",
+          "note": "Start with mujhe for what you like.",
+          "hi": "मुझे कॉफ़ी पसंद है।",
+          "ro": "Mujhe coffee pasand hai.",
+          "en": "I like coffee."
+        },
+        {
+          "title": "Invite someone for tea",
+          "cardIds": [
+            "core_032",
+            "tea",
+            "core_057",
+            "lesson_word_milein"
+          ],
+          "id": "lesson_sentence_6_4",
+          "note": "Chai par means “over tea”.",
+          "hi": "कल चाय पर मिलें?",
+          "ro": "Kal chai par milein?",
+          "en": "Shall we meet for tea tomorrow?"
+        },
+        {
+          "title": "Make a weekend plan",
+          "cardIds": [
+            "core_004",
+            "lesson_word_ravivaar",
+            "lesson_word_ko",
+            "fri_movie",
+            "lesson_word_dekhenge"
+          ],
+          "id": "lesson_sentence_6_5",
+          "note": "Ravivaar ko means “on Sunday”.",
+          "hi": "हम रविवार को फ़िल्म देखेंगे।",
+          "ro": "Hum ravivaar ko film dekhenge.",
+          "en": "We will watch a film on Sunday."
         }
+      ],
+      "relatedIds": [
+        "core_031",
+        "core_032",
+        "calllater",
+        "core_180",
+        "core_187",
+        "fri_weekend",
+        "fri_free",
+        "fri_where",
+        "fri_come",
+        "fri_see",
+        "sentence_051_tum",
+        "fri_plan",
+        "fri_movie",
+        "fri_message",
+        "tomeet",
+        "core_008",
+        "tolike",
+        "core_161",
+        "core_162",
+        "core_035",
+        "fri_coffee",
+        "wanttea",
+        "tea",
+        "friend"
       ]
     },
     {
@@ -311,44 +620,98 @@
       "lessons": [
         {
           "title": "Set the scene",
-          "prompt": "Use tha or thi for a past state. Say “I was tired yesterday” as a woman.",
+          "cardIds": [
+            "core_001",
+            "core_032",
+            "tiredf",
+            "freq_050"
+          ],
+          "id": "lesson_sentence_7_1",
+          "note": "Use tha or thi for a past state.",
           "hi": "मैं कल थकी थी।",
           "ro": "Main kal thaki thi.",
-          "cardIds": [
-            "day",
-            "busy",
-            "tiredm",
-            "tiredf",
-            "howday"
-          ]
+          "en": "I was tired yesterday."
         },
         {
           "title": "Recall an experience",
-          "prompt": "With dekhna in the perfective, use maine and match the verb to the film. Say “I watched a film.”",
+          "cardIds": [
+            "lesson_word_maine",
+            "core_047",
+            "fri_movie",
+            "lesson_word_dekhi"
+          ],
+          "id": "lesson_sentence_7_2",
+          "note": "With dekhna in the perfective, use maine and match the verb to the film.",
           "hi": "मैंने एक फ़िल्म देखी।",
           "ro": "Maine ek film dekhi.",
-          "cardIds": [
-            "vac_trip",
-            "fri_movie",
-            "core_132",
-            "fri_funp",
-            "sentence_011_tum"
-          ]
+          "en": "I watched a film."
         },
         {
           "title": "Describe what happened",
-          "prompt": "Match the description to the noun. Say “The film was very good.”",
-          "hi": "फ़िल्म बहुत अच्छी थी।",
-          "ro": "Film bahut achchhi thi.",
           "cardIds": [
-            "beautiful",
-            "fri_fun",
+            "fri_movie",
+            "core_041",
+            "goodf",
+            "freq_050"
+          ],
+          "id": "lesson_sentence_7_3",
+          "note": "Match the description to the noun.",
+          "hi": "फ़िल्म बहुत अच्छी थी।",
+          "ro": "Film bahut achhi thi.",
+          "en": "The film was very good."
+        },
+        {
+          "title": "Recall a trip",
+          "cardIds": [
+            "freq_456",
             "core_041",
             "goodm",
-            "goodf",
-            "core_154"
-          ]
+            "freq_023"
+          ],
+          "id": "lesson_sentence_7_4",
+          "note": "Safar is masculine, so use tha for the past.",
+          "hi": "सफ़र बहुत अच्छा था।",
+          "ro": "Safar bahut achha tha.",
+          "en": "The trip was very good."
+        },
+        {
+          "title": "Tell a friend where you went",
+          "cardIds": [
+            "core_001",
+            "core_032",
+            "shop_market",
+            "freq_164",
+            "freq_050"
+          ],
+          "id": "lesson_sentence_7_5",
+          "note": "Start with main and use gayi thi for a female speaker.",
+          "hi": "मैं कल बाज़ार गई थी।",
+          "ro": "Main kal bazaar gayi thi.",
+          "en": "I went to the market yesterday."
         }
+      ],
+      "relatedIds": [
+        "day",
+        "busy",
+        "tiredm",
+        "tiredf",
+        "howday",
+        "vac_trip",
+        "fri_movie",
+        "core_132",
+        "fri_funp",
+        "sentence_011_tum",
+        "beautiful",
+        "fri_fun",
+        "core_041",
+        "goodm",
+        "goodf",
+        "core_154",
+        "vac_hotel",
+        "vac_airport",
+        "shop_market",
+        "togo",
+        "friend"
       ]
     },
     {
@@ -357,47 +720,358 @@
       "lessons": [
         {
           "title": "Connect ideas",
-          "prompt": "Use lekin to introduce a contrast. Say “I am tired, but happy” as a man.",
+          "cardIds": [
+            "core_001",
+            "tiredm",
+            "lesson_word_hoon",
+            "core_034",
+            "happy"
+          ],
+          "id": "lesson_sentence_8_1",
+          "note": "Use lekin to introduce a contrast.",
           "hi": "मैं थका हूँ, लेकिन खुश हूँ।",
           "ro": "Main thaka hoon, lekin khush hoon.",
-          "cardIds": [
-            "core_033",
-            "core_034",
-            "core_036",
-            "core_037",
-            "core_038",
-            "core_039"
-          ]
+          "en": "I am tired, but happy."
         },
         {
           "title": "Give an opinion",
-          "prompt": "Use mujhe lagta hai for “I think.” Say “I think this is right.”",
+          "cardIds": [
+            "core_008",
+            "lesson_word_lagta",
+            "freq_001",
+            "freq_015",
+            "core_006",
+            "core_110"
+          ],
+          "id": "lesson_sentence_8_2",
+          "note": "Mujhe lagta hai means “I think”.",
           "hi": "मुझे लगता है कि यह सही है।",
           "ro": "Mujhe lagta hai ki yeh sahi hai.",
-          "cardIds": [
-            "core_067",
-            "core_068",
-            "core_069",
-            "core_110",
-            "core_111",
-            "core_186"
-          ]
+          "en": "I think this is right."
         },
         {
           "title": "Chat casually",
-          "prompt": "Use kya chal raha hai with friends. Ask “So, what’s going on?”",
-          "hi": "तो, क्या चल रहा है?",
-          "ro": "Toh, kya chal raha hai?",
           "cardIds": [
-            "core_018",
-            "core_133",
-            "core_134",
-            "core_147",
-            "core_151",
-            "sentence_005_tum"
-          ]
+            "core_038",
+            "core_019",
+            "lesson_word_chal",
+            "freq_074",
+            "freq_001"
+          ],
+          "id": "lesson_sentence_8_3",
+          "note": "Use kya chal raha hai with friends.",
+          "hi": "तो, क्या चल रहा है?",
+          "ro": "To, kya chal raha hai?",
+          "en": "So, what’s going on?"
+        },
+        {
+          "title": "Compare two drinks",
+          "cardIds": [
+            "core_008",
+            "tea",
+            "freq_220",
+            "freq_001",
+            "core_034",
+            "fri_coffee",
+            "core_017"
+          ],
+          "id": "lesson_sentence_8_4",
+          "note": "Use lekin for “but”.",
+          "hi": "मुझे चाय पसंद है, लेकिन कॉफ़ी नहीं।",
+          "ro": "Mujhe chai pasand hai, lekin coffee nahi.",
+          "en": "I like tea but not coffee."
+        },
+        {
+          "title": "Give a reason",
+          "cardIds": [
+            "core_001",
+            "home",
+            "core_057",
+            "lesson_word_hoon",
+            "core_036",
+            "tiredm"
+          ],
+          "id": "lesson_sentence_8_5",
+          "note": "Start with where you are, then use kyonki to give a reason.",
+          "hi": "मैं घर पर हूँ क्योंकि मैं थका हूँ।",
+          "ro": "Main ghar par hoon kyunki main thaka hoon.",
+          "en": "I am at home because I am tired."
         }
+      ],
+      "relatedIds": [
+        "core_033",
+        "core_034",
+        "core_036",
+        "core_037",
+        "core_038",
+        "core_039",
+        "core_067",
+        "core_068",
+        "core_069",
+        "core_110",
+        "core_111",
+        "core_186",
+        "core_018",
+        "core_133",
+        "core_134",
+        "core_147",
+        "core_151",
+        "sentence_005_tum",
+        "tea",
+        "fri_coffee",
+        "tolike",
+        "water",
+        "home",
+        "tiredm",
+        "tiredf",
+        "tosleep",
+        "busy"
       ]
+    }
+  ],
+  "lessonWords": [
+    {
+      "id": "lesson_word_hoon",
+      "hi": "हूँ",
+      "ro": "hoon",
+      "en": "Am",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_alex",
+      "hi": "एलेक्स",
+      "ro": "alex",
+      "en": "Alex",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_pachchees",
+      "hi": "पच्चीस",
+      "ro": "pachchees",
+      "en": "Twenty-five",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_peeta",
+      "hi": "पीता",
+      "ro": "peeta",
+      "en": "Drink (masculine)",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_peeti",
+      "hi": "पीती",
+      "ro": "peeti",
+      "en": "Drink (feminine)",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_seekh",
+      "hi": "सीख",
+      "ro": "seekh",
+      "en": "Learn",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_kha",
+      "hi": "खा",
+      "ro": "kha",
+      "en": "Eat",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_seedhe",
+      "hi": "सीधे",
+      "ro": "seedhe",
+      "en": "Straight",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_jaiye",
+      "hi": "जाइए",
+      "ro": "jaiye",
+      "en": "Go (polite)",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_baayen",
+      "hi": "बाएँ",
+      "ro": "baayen",
+      "en": "Left",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_mudiye",
+      "hi": "मुड़िए",
+      "ro": "mudiye",
+      "en": "Turn (polite)",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_dijiye",
+      "hi": "दीजिए",
+      "ro": "dijiye",
+      "en": "Please give",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_shirt",
+      "hi": "शर्ट",
+      "ro": "shirt",
+      "en": "Shirt",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_kitne",
+      "hi": "कितने",
+      "ro": "kitne",
+      "en": "How much (in a price question)",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_daalo",
+      "hi": "डालो",
+      "ro": "daalo",
+      "en": "Add",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_kijiye",
+      "hi": "कीजिए",
+      "ro": "kijiye",
+      "en": "Please make",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_laaiye",
+      "hi": "लाइए",
+      "ro": "laaiye",
+      "en": "Please bring",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_aaunga",
+      "hi": "आऊँगा",
+      "ro": "aaunga",
+      "en": "Will come (masculine)",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_chalein",
+      "hi": "चलें",
+      "ro": "chalein",
+      "en": "Shall we go",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_milein",
+      "hi": "मिलें",
+      "ro": "milein",
+      "en": "Shall we meet",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_ravivaar",
+      "hi": "रविवार",
+      "ro": "ravivaar",
+      "en": "Sunday",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_ko",
+      "hi": "को",
+      "ro": "ko",
+      "en": "On (a day)",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_dekhenge",
+      "hi": "देखेंगे",
+      "ro": "dekhenge",
+      "en": "Will watch (masculine or mixed group)",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_maine",
+      "hi": "मैंने",
+      "ro": "maine",
+      "en": "I (past action)",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_dekhi",
+      "hi": "देखी",
+      "ro": "dekhi",
+      "en": "Watched",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_lagta",
+      "hi": "लगता",
+      "ro": "lagta",
+      "en": "Seems (masculine)",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
+    },
+    {
+      "id": "lesson_word_chal",
+      "hi": "चल",
+      "ro": "chal",
+      "en": "Go / move",
+      "cat": "Basics",
+      "alts": [],
+      "experiences": []
     }
   ],
   "words": [

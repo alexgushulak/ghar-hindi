@@ -72,18 +72,25 @@ test("Hindi, Roman aliases and original grammar evaluation", () => {
 });
 
 test("guided lessons and quick sessions have usable decks", () => {
-  const ids = new Set(c.words.map((w) => w.id));
+  const cards = new Map([...c.words, ...c.lessonWords].map((w) => [w.id, w]));
+  const ids = new Set(cards.keys());
+  assert.equal(ids.size, c.words.length + c.lessonWords.length);
   assert.equal(c.levels.length, 8);
   for (const level of c.levels) {
-    assert.equal(level.lessons.length, 3);
-    const practiceIds = level.lessons
-      .flatMap((l) => l.cardIds)
-      .filter((id) => c.words.find((w) => w.id === id)?.cat !== "Phrases");
-    assert.ok(new Set(practiceIds).size >= 10, level.title);
+    assert.equal(level.lessons.length, 5);
+    assert.ok(
+      level.relatedIds.filter((id) => cards.get(id).cat !== "Phrases").length >=
+        10,
+    );
     for (const lesson of level.lessons) {
-      assert.ok(lesson.prompt && lesson.hi && lesson.ro);
-      assert.ok(lesson.cardIds.every((id) => ids.has(id)));
-      assert.ok(new Set(lesson.cardIds).size >= 4);
+      assert.ok(lesson.en && lesson.hi && lesson.ro);
+      assert.ok(!ids.has(lesson.id));
+      ids.add(lesson.id);
+      const words = lesson.hi.replace(/[,।?]/g, "").split(" ");
+      assert.deepEqual(
+        lesson.cardIds.map((id) => cards.get(id).hi),
+        [...new Set(words)],
+      );
     }
   }
   for (const theme of c.experiences) {

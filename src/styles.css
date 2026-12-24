@@ -1584,70 +1584,79 @@ body {
   border-radius: 16px;
   margin-bottom: 8px;
 }
-.level-toggle {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  text-align: left;
-  gap: 12px;
-  padding: 17px;
-  background: none;
-  border: 0;
-  color: var(--ink);
-  font-size: 17px;
-  cursor: pointer;
+
+.curriculum-link {
+  min-height: 44px;
 }
-.level-toggle small,
-.lesson-grid small {
+.course-level header {
+  padding: 16px 18px 12px;
+}
+.course-level header small {
   display: block;
-  font-size: 13px;
-  margin-top: 4px;
-  color: var(--brand-dark);
-}
-.level-toggle > small {
-  flex: none;
-}
-.lesson-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  padding: 0 12px 12px;
-}
-.lesson-grid article {
-  background: var(--brand-pale);
-  padding: 16px;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font-size: 14px;
+  margin-top: 5px;
   line-height: 1.5;
 }
-.lesson-grid summary {
+.lesson {
+  border-top: 1px solid var(--line);
+}
+.lesson > summary {
+  display: grid;
+  grid-template-columns: 2em 1fr auto auto;
+  align-items: center;
+  gap: 8px;
   cursor: pointer;
+  padding: 15px 18px;
+  font-size: 15px;
+}
+.lesson > summary::-webkit-details-marker {
+  display: none;
+}
+.lesson > summary::after {
+  content: "+";
+  font-size: 18px;
+}
+.lesson[open] > summary::after {
+  content: "−";
+}
+.lesson > summary:hover,
+.lesson[open] {
+  background: var(--brand-pale);
+}
+.lesson:last-child {
+  border-radius: 0 0 16px 16px;
+}
+.lesson b,
+.lesson small,
+.lesson summary::after,
+.lesson article summary {
   color: var(--brand-dark);
+}
+.lesson small {
+  font-size: 12px;
+}
+.lesson article {
+  padding: 0 18px 18px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.lesson article p {
+  margin: 8px 0;
+}
+.lesson article summary {
+  cursor: pointer;
   font-weight: 600;
 }
-.lesson-grid .path-actions {
-  margin: auto 0 0;
-  padding-top: 6px;
-}
-.lesson-grid .btn {
-  padding: 10px 14px;
+.lesson .path-actions {
+  margin-bottom: 0;
 }
 @media (max-width: 1000px) {
-  .lesson-grid {
-    grid-template-columns: 1fr;
-  }
   .quick .hero-copy {
     max-width: 100% !important;
   }
   .quick .home-illustration {
     display: none;
   }
-  .course .section-head,
-  .level-toggle {
+  .course .section-head {
     flex-direction: column;
     align-items: flex-start;
     gap: 5px;
