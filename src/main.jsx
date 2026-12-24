@@ -8,7 +8,6 @@ import {
   schedule,
   summary,
   USERS,
-  dayKey,
 } from "../shared/progress.js";
 import {
   evaluate,
@@ -55,7 +54,7 @@ const lessons = curriculum.levels.flatMap((level, i) =>
 );
 const options = [
   ...lessons.map((l) => [l.deck, l.number + " · " + l.title]),
-  ["all", "This experience"],
+  ["all", "All cards"],
   ["today", "☀ Today’s plan"],
   ["due", "Due for review"],
   ["new", "New cards"],
@@ -73,12 +72,33 @@ const options = [
   ["sentences-polite", "Respectful · aap"],
   ...["Basics", "Nouns", "Verbs", "Adjectives", "Phrases"].map((x) => [x, x]),
 ];
-const active = (p) =>
-  words.filter(
-    (w) =>
-      w.experiences.includes(p.experience) ||
-      (p.includeCore && coreIds.includes(w.id)),
+const filters = [
+  ["all", "All topics"],
+  ...curriculum.levels.map((l, i) => ["level:" + i, i + 1 + ". " + l.title]),
+  ...experiences.map((e) => ["topic:" + e.id, e.icon + " " + e.name]),
+];
+function collection(key) {
+  if (key.startsWith("level:"))
+    return pick([
+      ...new Set(
+        curriculum.levels[Number(key.slice(6))].lessons.flatMap(
+          (l) => l.cardIds,
+        ),
+      ),
+    ]);
+  if (key.startsWith("topic:"))
+    return words.filter((w) => w.experiences.includes(key.slice(6)));
+  return words;
+}
+const nextLesson = (p) =>
+  lessons.find(
+    (l) =>
+      !l.cardIds.every(
+        (id) => p.cards[id]?.reviews || p.cards[id]?.quizAttempts,
+      ),
   );
+const sourceName = (key) => (key === "experience" ? "Past topic" : key);
+
 function poolFor(deck, p) {
   if (deck.startsWith("quick:")) return pick(deck.slice(6).split(","));
   const lesson = lessons.find((l) => l.deck === deck);
@@ -133,7 +153,7 @@ function poolFor(deck, p) {
         w.tone === (deck.endsWith("casual") ? "casual" : "polite"),
     );
   if (deck === "everything") return words;
-  return active(p).filter((w) => deck === "all" || w.cat === deck);
+  return words.filter((w) => deck === "all" || w.cat === deck);
 }
 function Select({ value, onChange, items, label }) {
   return (
@@ -307,7 +327,6 @@ function App() {
         <br />A little closer.
       </h1>
       <p>
-        Your words, your world, your pace.
         <br />
         Choose who’s learning today.
       </p>
@@ -326,13 +345,12 @@ function App() {
     </div>
   );
 }
-function QuickPractice({ p, dispatch, go, name }) {
+function QuickPractice({ go, name }) {
+  const [filter, setFilter] = useState("all");
   const [manual, setManual] = useState(false);
   const [chosen, setChosen] = useState([]);
   const [query, setQuery] = useState("");
-  const pool = words.filter(
-    (w) => w.cat !== "Phrases" && w.experiences.includes(p.experience),
-  );
+  const pool = collection(filter).filter((w) => w.cat !== "Phrases");
   const matches = pool.filter((w) =>
     [w.en, w.hi, w.ro].some((s) =>
       s.toLowerCase().includes(query.trim().toLowerCase()),
@@ -353,13 +371,13 @@ function QuickPractice({ p, dispatch, go, name }) {
         <h1>Quick practice</h1>
         <p>Flip ten cards, then quiz yourself on the same words.</p>
         <Select
-          label="Pick a theme"
-          value={p.experience}
-          items={experiences.map((e) => [e.id, e.icon + " " + e.name])}
-          onChange={(experience) => {
+          label="Level or topic"
+          value={filter}
+          items={filters}
+          onChange={(key) => {
             setChosen([]);
             setQuery("");
-            dispatch("settings", { experience });
+            setFilter(key);
           }}
         />
         <div className="path-actions">
@@ -378,8 +396,8 @@ function QuickPractice({ p, dispatch, go, name }) {
           <div className="word-picker">
             <b>{chosen.length} / 10 selected</b>
             <input
-              aria-label="Search theme"
-              placeholder="Search this theme"
+              aria-label="Search words"
+              placeholder="Search words"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -404,14 +422,14 @@ function QuickPractice({ p, dispatch, go, name }) {
                   </label>
                 );
               })}
-              {!matches.length && "No matches in this theme."}
+              {!matches.length && "No matches in this set."}
             </div>
           </div>
         )}
       </div>
       <div className="home-illustration" aria-hidden="true">
         <span>घर</span>
-        <small>{experiences.find((e) => e.id === p.experience)?.hi}</small>
+        <small>हिंदी</small>
       </div>
     </section>
   );
@@ -419,7 +437,7 @@ function QuickPractice({ p, dispatch, go, name }) {
 
 function LearningPath({ p, go }) {
   const practiced = (id) => p.cards[id]?.reviews || p.cards[id]?.quizAttempts;
-  const next = lessons.find((l) => !l.cardIds.every(practiced));
+  const next = nextLesson(p);
   const [open, setOpen] = useState(next?.level ?? 0);
   return (
     <section className="course">
@@ -496,12 +514,11 @@ function LearningPath({ p, go }) {
 function Studio({ name, onSwitch }) {
   const { p, dispatch, status, pending, retry } = useProfile(name);
   const [page, setPage] = useState("home"),
-    [deck, setDeck] = useState("all"),
-    [menu, setMenu] = useState(false);
+    [deck, setDeck] = useState("all");
   const go = (v, d) => {
     if (d) setDeck(d);
     setPage(v);
-    setMenu(false);
+
     window.scrollTo(0, 0);
   };
   if (!p)
@@ -514,49 +531,61 @@ function Studio({ name, onSwitch }) {
         </button>
       </div>
     );
-  const ex = experiences.find((e) => e.id === p.experience) || experiences[1],
-    stats = summary(p);
-  const nav = [
-    ["home", "⌂", "My studio"],
+  const next = nextLesson(p);
+  const due = poolFor("due", p);
+  const mainNav = [
+    ["home", "⌂", "Home"],
+    ["path", "✦", "Learn"],
+    ["review", "◷", "Review"],
+    ["library", "☷", "Library"],
+    ["more", "•••", "More"],
+  ];
+  const tools = [
+    ["progress", "◷", "My progress"],
     ["cards", "▱", "Flashcards"],
     ["quiz", "✦", "Practice tests"],
-    ["library", "≡", "Word library"],
+
     ["sentences", "❝", "Useful sentences"],
     ["grammar", "↗", "Grammar lab"],
     ["arcade", "⚡", "Hindi Rush"],
     ["scoreboard", "♜", "Alex vs Andrew"],
-    ["progress", "◷", "My progress"],
   ];
+  const nav = [...mainNav, ...tools];
+  function switchLearner() {
+    if (pending)
+      return alert("Wait for pending saves before switching learners.");
+    onSwitch();
+  }
+  const selected =
+    page === "cards" || page === "quiz"
+      ? deck.startsWith("lesson:")
+        ? "path"
+        : deck.startsWith("quick:")
+          ? "home"
+          : ["due", "weak"].includes(deck)
+            ? "review"
+            : deck.startsWith("custom:")
+              ? "library"
+              : "more"
+      : mainNav.some(([id]) => id === page)
+        ? page
+        : "more";
   return (
-    <div
-      className="layout"
-      style={{
-        "--brand": ex.accent,
-        "--brand-dark": ex.dark,
-        "--brand-pale": ex.pale,
-      }}
-    >
-      <aside className={"sidebar " + (menu ? "open" : "")}>
+    <div className="layout">
+      <aside className="sidebar">
         <div className="brand">
           <span className="mark">घ</span>
           <div className="brandtext">
             <b>Ghar</b>
             <small>Your Hindi studio</small>
           </div>
-          <button
-            className="menu-close"
-            onClick={() => setMenu(false)}
-            aria-label="Close navigation"
-          >
-            ✕
-          </button>
         </div>
-        <div className="navlabel">MAKE YOURSELF AT HOME</div>
+
         <nav className="nav">
-          {nav.map(([id, icon, title]) => (
+          {mainNav.map(([id, icon, title]) => (
             <button
               key={id}
-              className={"nav-btn " + (page === id ? "active" : "")}
+              className={"nav-btn " + (selected === id ? "active" : "")}
               onClick={() => go(id)}
             >
               <span>{icon}</span>
@@ -565,41 +594,14 @@ function Studio({ name, onSwitch }) {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="tipbox">
-            <b>Little by little. रोज़ थोड़ा।</b>
-            <p>{ex.tip}</p>
-          </div>
-          <button
-            className="link-btn"
-            onClick={() => {
-              if (pending) {
-                alert("Wait for pending saves before switching learners.");
-                return;
-              }
-              onSwitch();
-            }}
-          >
+          <button className="link-btn" onClick={switchLearner}>
             Switch learner · {name} ↗
           </button>
         </div>
       </aside>
-      {menu && (
-        <button
-          className="menu-backdrop"
-          aria-label="Close menu"
-          onClick={() => setMenu(false)}
-        />
-      )}
       <main>
         <header className="topbar">
           <div className="top-identity">
-            <button
-              className="menu-toggle"
-              onClick={() => setMenu(!menu)}
-              aria-label="Open navigation"
-            >
-              ☰
-            </button>
             <span className="crumb">
               Ghar / <strong>{nav.find((x) => x[0] === page)?.[2]}</strong>
             </span>
@@ -613,149 +615,75 @@ function Studio({ name, onSwitch }) {
             >
               {status}
             </button>
-            <span className="avatar" title={name}>
+            <button
+              className="avatar"
+              title="Switch learner"
+              aria-label={"Switch learner · " + name}
+              onClick={switchLearner}
+            >
               {name[0]}
-            </span>
+            </button>
           </div>
         </header>
-        {page !== "home" &&
-          !(
-            (page === "cards" || page === "quiz") &&
-            deck.startsWith("quick:")
-          ) && (
-            <div className="world-picker">
-              <Select
-                label="YOUR WORLD"
-                value={p.experience}
-                items={experiences.map((e) => [e.id, e.icon + " " + e.name])}
-                onChange={(v) => dispatch("settings", { experience: v })}
-              />
-              <label className="core-check">
-                <input
-                  type="checkbox"
-                  checked={p.includeCore}
-                  onChange={(e) =>
-                    dispatch("settings", { includeCore: e.target.checked })
-                  }
-                />{" "}
-                Include everyday essentials
-              </label>
-            </div>
-          )}
         {page === "home" && (
           <>
-            <QuickPractice p={p} name={name} dispatch={dispatch} go={go} />
-            <LearningPath p={p} go={go} />
-            <div className="section-head">
-              <h2>Daily review</h2>
-              <button className="link-btn" onClick={() => go("cards", "today")}>
-                Start today’s practice →
+            <QuickPractice go={go} name={name} />
+            <div className="shortcuts">
+              <button
+                onClick={() => (next ? go("cards", next.deck) : go("path"))}
+              >
+                <small>
+                  {next ? "Next lesson · " + next.number : "Learning path"}
+                </small>
+                <b>{next?.title ?? "Revisit lessons"} →</b>
+              </button>
+              <button onClick={() => go("review")}>
+                <small>Daily review</small>
+                <b>{due.length ? due.length + " due →" : "All caught up ✓"}</b>
               </button>
             </div>
-            <div className="metrics">
-              <Metric
-                label="Words practiced"
-                value={stats.studied}
-                detail={`of ${words.length} cards`}
-              />
-              <Metric label="Words mastered" value={stats.mastered} />
-              <Metric
-                label="Test accuracy"
-                value={stats.accuracy === null ? "—" : stats.accuracy + "%"}
-              />
-              <Metric
-                label="Day streak"
-                value={stats.streak}
-                detail="Keep showing up"
-              />
-            </div>
-            <div className="section-head">
-              <h2>Your daily rhythm</h2>
+          </>
+        )}
+        {page === "path" && <LearningPath p={p} go={go} />}
+        {page === "review" && (
+          <section className="panel">
+            <h1>Daily review</h1>
+            <p>
+              {due.length
+                ? due.length + " cards due today"
+                : "You’re all caught up. New reviews will appear here."}
+            </p>
+            <div className="path-actions">
+              {due.length > 0 && (
+                <button className="btn" onClick={() => go("cards", "due")}>
+                  Review due cards →
+                </button>
+              )}
+              {poolFor("weak", p).length > 0 && (
+                <button
+                  className="btn secondary"
+                  onClick={() => go("cards", "weak")}
+                >
+                  Practice missed cards
+                </button>
+              )}
               <button className="link-btn" onClick={() => go("progress")}>
-                See progress ↗
+                My progress →
               </button>
             </div>
-            <div className="daily-goal panel">
-              <div className="row">
-                <b>Today’s goal</b>
-                <span>
-                  {Math.min(20, Number(p.days[dayKey()] || 0))} / 20 practice
-                  actions
-                </span>
-              </div>
-              <div className="progress-track">
-                <div
-                  className="progress-bar"
-                  style={{
-                    width:
-                      Math.min(
-                        100,
-                        (Number(p.days[dayKey()] || 0) / 20) * 100,
-                      ) + "%",
-                  }}
-                />
-              </div>
-            </div>
-            <div className="daily-grid">
-              {[
-                ["due", "Review what’s due", "Keep familiar words fresh."],
-                [
-                  "new",
-                  "Meet something new",
-                  "Build your everyday vocabulary.",
-                ],
-                [
-                  "weak",
-                  "Give tricky words some love",
-                  "Practice your missed answers.",
-                ],
-              ].map(([d, title, desc]) => (
-                <button
-                  className="panel daily-card"
-                  key={d}
-                  onClick={() => go("cards", d)}
-                >
-                  <span>{poolFor(d, p).length}</span>
-                  <h3>{title}</h3>
-                  <p>{desc}</p>
+          </section>
+        )}
+        {page === "more" && (
+          <>
+            <h1>More</h1>
+            <div className="shortcuts">
+              {tools.map(([id, icon, label]) => (
+                <button key={id} onClick={() => go(id, "all")}>
+                  <b>
+                    {icon} {label}
+                  </b>
                 </button>
               ))}
-            </div>
-            <div className="section-head">
-              <h2>Find your next words.</h2>
-            </div>
-            <div className="category-grid">
-              {[
-                ["core50", "⭐", "Your first 50"],
-                ["freqall", "🔤", "Top 500 words"],
-                ["sentences", "❝", "Real-life sentences"],
-                ["all", ex.icon, ex.name + " vocabulary"],
-              ].map(([d, icon, title]) => (
-                <button
-                  key={d}
-                  className="category"
-                  onClick={() => go("cards", d)}
-                >
-                  <span className="cat-icon">{icon}</span>
-                  <div>
-                    <b>{title}</b>
-                    <small>{poolFor(d, p).length} cards to explore</small>
-                  </div>
-                  <span className="arr">→</span>
-                </button>
-              ))}
-            </div>
-            <div className="arcade-invite panel">
-              <div>
-                <div className="eyebrow">A DIFFERENT KIND OF RECALL</div>
-                <h2>A little rush. A lot of Hindi.</h2>
-                <p>
-                  Clear falling Hindi words by typing their English meaning.
-                </p>
-              </div>
-              <button className="btn" onClick={() => go("arcade")}>
-                Play Hindi Rush ⚡
-              </button>
             </div>
           </>
         )}
@@ -781,29 +709,16 @@ function Studio({ name, onSwitch }) {
         )}
       </main>
       <nav className="mobile-nav">
-        {nav
-          .filter((x) =>
-            ["home", "cards", "arcade", "scoreboard"].includes(x[0]),
-          )
-          .map(([id, icon, title]) => (
-            <button
-              key={id}
-              className={page === id ? "active" : ""}
-              onClick={() => go(id)}
-            >
-              <span>{icon}</span>
-              {id === "scoreboard"
-                ? "Scores"
-                : id === "cards"
-                  ? "Cards"
-                  : id === "home"
-                    ? "Studio"
-                    : "Rush"}
-            </button>
-          ))}
-        <button onClick={() => setMenu(true)}>
-          <span>☰</span>More
-        </button>
+        {mainNav.map(([id, icon, title]) => (
+          <button
+            key={id}
+            className={selected === id ? "active" : ""}
+            onClick={() => go(id)}
+          >
+            <span>{icon}</span>
+            {title}
+          </button>
+        ))}
       </nav>
     </div>
   );
@@ -857,8 +772,9 @@ function Scheduler({ p, dispatch }) {
 }
 function Flashcards({ p, dispatch, deck, setDeck, go }) {
   const quick = deck.startsWith("quick:");
+  const review = ["due", "weak"].includes(deck);
   const [rated, setRated] = useState([]);
-  const guided = quick || deck.startsWith("lesson:");
+  const guided = quick || deck.startsWith("lesson:") || review;
   const [queue, setQueue] = useState(() => poolFor(deck, p)),
     [i, setI] = useState(0),
     [flip, setFlip] = useState(false);
@@ -867,7 +783,7 @@ function Flashcards({ p, dispatch, deck, setDeck, go }) {
     setQueue(poolFor(deck, p));
     setI(0);
     setFlip(false);
-  }, [deck, p.experience, p.includeCore]);
+  }, [deck]);
   const w = queue[i];
   const advance = (n) => {
     setI((x) => (x + n + queue.length) % queue.length);
@@ -892,7 +808,15 @@ function Flashcards({ p, dispatch, deck, setDeck, go }) {
         <div className="eyebrow">PRACTICE COMPLETE</div>
         <h2>You rated all {queue.length} cards.</h2>
         <div className="path-actions">
-          <button className="btn" onClick={() => go("quiz", deck)}>
+          <button
+            className="btn"
+            onClick={() =>
+              go(
+                "quiz",
+                review ? "quick:" + queue.map((w) => w.id).join(",") : deck,
+              )
+            }
+          >
             Quiz these cards →
           </button>
           <button className="link-btn" onClick={() => go("home")}>
@@ -904,44 +828,41 @@ function Flashcards({ p, dispatch, deck, setDeck, go }) {
   }
   return (
     <>
-      <div className="headline">
-        <div className="eyebrow">RECALL PRACTICE</div>
-        <h1>Your flashcards.</h1>
-        <p>Flip, remember, and rate how well you knew it.</p>
-      </div>
-      {!guided && <Scheduler p={p} dispatch={dispatch} />}
       <div className="study-wrap">
-        {guided && (
+        {guided ? (
           <div className="path-actions">
             <b>
-              {rated.length} / {queue.length} rated
+              {quick
+                ? "Quick practice"
+                : options.find(([id]) => id === deck)?.[1]}
             </b>
-            <button className="btn" onClick={() => go("quiz", deck)}>
-              Quiz these cards →
-            </button>
-            <button className="link-btn" onClick={() => go("home")}>
-              Back home
+            <button
+              className="link-btn"
+              onClick={() =>
+                go(
+                  deck.startsWith("lesson:")
+                    ? "path"
+                    : review
+                      ? "review"
+                      : "home",
+                )
+              }
+            >
+              Exit
             </button>
           </div>
-        )}
-        <Select
-          label="Choose your deck"
-          value={deck}
-          onChange={setDeck}
-          items={
-            quick
-              ? [[deck, "Quick practice · 10 words"], ...options]
-              : deck.startsWith("custom:")
-                ? [
-                    [
-                      "custom:" + queue.map((w) => w.id).join(","),
-                      "Your filtered collection",
-                    ],
-                    ...options,
-                  ]
+        ) : (
+          <Select
+            label="Choose your deck"
+            value={deck}
+            onChange={setDeck}
+            items={
+              deck.startsWith("custom:")
+                ? [[deck, "Filtered cards"], ...options]
                 : options
-          }
-        />
+            }
+          />
+        )}
         <div className="study-meta">
           <span>
             {w ? `Card ${i + 1} of ${queue.length}` : "All caught up"}
@@ -1030,6 +951,8 @@ function Flashcards({ p, dispatch, deck, setDeck, go }) {
   );
 }
 function Quiz({ p, dispatch, initialDeck = "all", grammarMode }) {
+  const fixed =
+    initialDeck.startsWith("quick:") || initialDeck.startsWith("lesson:");
   const [deck, setDeck] = useState(
       initialDeck.startsWith("quick:") ||
         options.some(([id]) => id === initialDeck)
@@ -1037,7 +960,7 @@ function Quiz({ p, dispatch, initialDeck = "all", grammarMode }) {
         : "all",
     ),
     [format, setFormat] = useState("typing"),
-    [length, setLength] = useState("10"),
+    [length, setLength] = useState(fixed ? "all" : "10"),
     [run, setRun] = useState(null),
     [answer, setAnswer] = useState(""),
     [result, setResult] = useState(null),
@@ -1054,7 +977,7 @@ function Quiz({ p, dispatch, initialDeck = "all", grammarMode }) {
         { length: length === "all" ? 20 : Number(length) },
         () => {
           const w = shuffle(
-            active(p).filter((w) =>
+            words.filter((w) =>
               grammarMode === "nouns"
                 ? genders[w.id]
                 : verbs[w.id] && verbs[w.id].kind !== "exp",
@@ -1131,7 +1054,7 @@ function Quiz({ p, dispatch, initialDeck = "all", grammarMode }) {
       id: w.id,
       score,
       choice: format === "choice",
-      experience: p.experience,
+      experience: "all",
     });
   };
   const next = () => {
@@ -1142,7 +1065,7 @@ function Quiz({ p, dispatch, initialDeck = "all", grammarMode }) {
         type: grammarMode ? "grammar-" + grammarMode : format,
         grammar: !!grammarMode,
         deck,
-        experience: p.experience,
+        experience: "all",
       });
       setDone(true);
     } else
@@ -1168,20 +1091,20 @@ function Quiz({ p, dispatch, initialDeck = "all", grammarMode }) {
       </div>
       {!run ? (
         <div className="panel quiz-setup">
-          <h2>Ready when you are.</h2>
+          <h2>
+            {fixed ? poolFor(deck, p).length + " cards" : "Ready when you are."}
+          </h2>
           <div className="setup-grid">
             {!grammarMode && (
               <>
-                <Select
-                  label="What to practice"
-                  value={deck}
-                  onChange={setDeck}
-                  items={
-                    initialDeck.startsWith("quick:")
-                      ? [[initialDeck, "Quick practice · 10 words"], ...options]
-                      : options
-                  }
-                />
+                {!fixed && (
+                  <Select
+                    label="What to practice"
+                    value={deck}
+                    onChange={setDeck}
+                    items={options}
+                  />
+                )}
                 <Select
                   label="Answer format"
                   value={format}
@@ -1194,16 +1117,18 @@ function Quiz({ p, dispatch, initialDeck = "all", grammarMode }) {
                 />
               </>
             )}
-            <Select
-              label="Questions"
-              value={length}
-              onChange={setLength}
-              items={[
-                ["10", "10 · Quick practice"],
-                ["20", "20 · Deep practice"],
-                ["all", "All available"],
-              ]}
-            />
+            {!fixed && (
+              <Select
+                label="Questions"
+                value={length}
+                onChange={setLength}
+                items={[
+                  ["10", "10 · Quick practice"],
+                  ["20", "20 · Deep practice"],
+                  ["all", "All available"],
+                ]}
+              />
+            )}
           </div>
           <button className="btn" onClick={() => start()}>
             Start my test →
@@ -1381,7 +1306,9 @@ function Library({ p, go, sentences = false }) {
     [query, setQuery] = useState(""),
     [scene, setScene] = useState("all"),
     [tone, setTone] = useState("both");
-  let list = poolFor(deck, p).filter((w) =>
+  let list = (
+    sentences || deck === "freqall" ? poolFor(deck, p) : collection(deck)
+  ).filter((w) =>
     clean([w.en, w.hi, w.ro, w.note].join(" ")).includes(clean(query)),
   );
   if (sentences)
@@ -1398,11 +1325,11 @@ function Library({ p, go, sentences = false }) {
             ? "EVERYDAY CONVERSATION · REAL HINDI"
             : "EXPLORE YOUR VOCABULARY"}
         </div>
-        <h1>{sentences ? "Say it naturally." : "A word for your world."}</h1>
+        <h1>{sentences ? "Say it naturally." : "Word library"}</h1>
         <p>
           {sentences
             ? "Practice tum (casual) and aap (respectful) separately, with Hindi script, Roman pronunciation, and grammar notes."
-            : "All the original words, phrases, pronunciation, and notes. Search in English, Hindi, or Roman Hindi."}
+            : "Search in English, Hindi, or Roman Hindi."}
         </p>
       </div>
       {sentences && (
@@ -1437,10 +1364,10 @@ function Library({ p, go, sentences = false }) {
           </>
         ) : (
           <Select
-            label="Collection"
+            label="Level or topic"
             value={deck}
             onChange={setDeck}
-            items={[...options, ["everything", "Entire curriculum"]]}
+            items={[...filters, ["freqall", "Top 500 words"]]}
           />
         )}
         <label className="field">
@@ -1462,7 +1389,7 @@ function Library({ p, go, sentences = false }) {
             ).length;
             return (
               <div className="panel freq-unit" key={n}>
-                <span className="eyebrow">LEVEL {n}</span>
+                <span className="eyebrow">SET {n}</span>
                 <h3>
                   Words {(n - 1) * 100 + 1}–{n * 100}
                 </h3>
@@ -1496,6 +1423,7 @@ function Library({ p, go, sentences = false }) {
         <span className="small muted">{list.length} words & phrases</span>
         <button
           className="btn secondary smallbtn"
+          disabled={!list.length}
           onClick={() =>
             go("cards", "custom:" + list.map((w) => w.id).join(","))
           }
@@ -1597,11 +1525,11 @@ function Grammar({ p, dispatch }) {
     [tense, setTense] = useState("habitual"),
     [q, setQ] = useState(""),
     [noun, setNoun] = useState(null);
-  const verbWords = active(p).filter(
+  const verbWords = words.filter(
       (w) =>
         verbs[w.id] && clean(w.en + " " + w.hi + " " + w.ro).includes(clean(q)),
     ),
-    nounWords = active(p).filter(
+    nounWords = words.filter(
       (w) =>
         w.cat === "Nouns" &&
         genders[w.id] &&
@@ -1838,7 +1766,13 @@ const speeds = {
   expert: { speed: 143, spawn: 1550 },
 };
 function Arcade({ p, dispatch }) {
-  const [settings, setSettings] = useState(p.arcade.settings),
+  const [settings, setSettings] = useState({
+      ...p.arcade.settings,
+      source:
+        p.arcade.settings.source === "experience"
+          ? "everything"
+          : p.arcade.settings.source,
+    }),
     [selected, setSelected] = useState(p.arcade.selectedIds),
     [search, setSearch] = useState(""),
     [view, setView] = useState("setup"),
@@ -1853,12 +1787,7 @@ function Arcade({ p, dispatch }) {
     last = useRef(0),
     dispatchRef = useRef(dispatch);
   dispatchRef.current = dispatch;
-  const source =
-    settings.source === "experience"
-      ? "all"
-      : settings.source === "core"
-        ? "coreall"
-        : settings.source;
+  const source = settings.source === "core" ? "coreall" : settings.source;
   const available = (
     settings.source === "selected" ? pick(selected) : poolFor(source, p)
   ).filter((w) => settings.category === "all" || w.cat === settings.category);
@@ -1974,7 +1903,7 @@ function Arcade({ p, dispatch }) {
     game.current = {
       status: "running",
       settings: { ...settings },
-      experience: p.experience,
+      experience: "all",
       pool: available,
       active: [],
       score: 0,
@@ -2029,7 +1958,7 @@ function Arcade({ p, dispatch }) {
       g.score += 100 + Math.min(10, g.combo) * 10;
       g.level = 1 + Math.floor(g.hits / 8);
       g.active = g.active.filter((a) => a.id !== hit.id);
-      dispatch("answer", { id: hit.w.id, score: 2, experience: p.experience });
+      dispatch("answer", { id: hit.w.id, score: 2, experience: "all" });
       setFeedback("✓ " + hit.w.en + " · " + hit.w.ro);
     } else {
       g.combo = 0;
@@ -2065,12 +1994,11 @@ function Arcade({ p, dispatch }) {
                 value={settings.source}
                 onChange={(v) => saveSettings({ source: v })}
                 items={[
-                  ["experience", "This experience"],
                   ["everything", "Entire curriculum"],
                   ["freqall", "Top 500"],
                   ...[1, 2, 3, 4, 5].map((n) => [
                     "freq" + n,
-                    `Top 500 · Level ${n}`,
+                    `Top 500 · ${n * 100 - 99}–${n * 100}`,
                   ]),
                   ["core", "Everyday essentials"],
                   ["sentences", "Useful sentences"],
@@ -2383,7 +2311,7 @@ function Scoreboard() {
               onChange={setDifficulty}
               items={[
                 ["all", "All difficulties"],
-                ...Object.keys(speeds).map((k) => [k, k]),
+                ...Object.keys(speeds).map((k) => [k, sourceName(k)]),
               ]}
             />
             <Select
@@ -2396,7 +2324,7 @@ function Scoreboard() {
                   ...new Set(
                     rows.flatMap((r) => r.arcade.map((s) => s.source)),
                   ),
-                ].map((k) => [k, k]),
+                ].map((k) => [k, sourceName(k)]),
               ]}
             />
           </div>
@@ -2431,7 +2359,7 @@ function Scoreboard() {
                     #{i + 1} · {r.name}
                   </b>
                   <small>
-                    {r.difficulty} · {r.source} ·{" "}
+                    {r.difficulty} · {sourceName(r.source)} ·{" "}
                     {new Date(r.date).toLocaleDateString()} · {r.hits} cleared
                   </small>
                 </div>
@@ -2450,14 +2378,12 @@ function Scoreboard() {
 function Progress({ p, dispatch, name, pending }) {
   const stats = summary(p),
     [period, setPeriod] = useState("all"),
-    [scope, setScope] = useState("all"),
     [mode, setMode] = useState("all");
   const input = useRef(null);
   const history = [...p.tests, ...p.grammarRounds]
     .filter(
       (t) =>
         (period === "all" || t.date > Date.now() - Number(period) * 86400000) &&
-        (scope === "all" || t.experience === p.experience) &&
         (mode === "all" ||
           (mode === "grammar"
             ? String(t.type).startsWith("grammar")
@@ -2568,15 +2494,6 @@ function Progress({ p, dispatch, name, pending }) {
             ]}
           />
           <Select
-            label="Scope"
-            value={scope}
-            onChange={setScope}
-            items={[
-              ["all", "All worlds"],
-              ["current", "This world"],
-            ]}
-          />
-          <Select
             label="Mode"
             value={mode}
             onChange={setMode}
@@ -2644,7 +2561,7 @@ function Progress({ p, dispatch, name, pending }) {
                       <b>{t.type}</b>
                       <small>
                         {new Date(t.date).toLocaleDateString()} · {t.total}{" "}
-                        questions · {t.experience}
+                        questions
                       </small>
                     </div>
                     <strong>
@@ -2661,7 +2578,7 @@ function Progress({ p, dispatch, name, pending }) {
       <section className="panel analytics-panel">
         <h2>Progress by topic</h2>
         {["Basics", "Nouns", "Verbs", "Adjectives", "Phrases"].map((cat) => {
-          const all = active(p).filter((w) => w.cat === cat),
+          const all = words.filter((w) => w.cat === cat),
             studied = all.filter(
               (w) => p.cards[w.id]?.reviews || p.cards[w.id]?.quizAttempts,
             ).length,
@@ -2720,7 +2637,7 @@ function Progress({ p, dispatch, name, pending }) {
               <div className="session" key={i}>
                 <div>
                   <b>
-                    {r.difficulty} · {r.source}
+                    {r.difficulty} · {sourceName(r.source)}
                   </b>
                   <small>
                     {new Date(r.date).toLocaleDateString()} · {r.hits} cleared ·{" "}

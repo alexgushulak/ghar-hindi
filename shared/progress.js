@@ -13,7 +13,7 @@ export const initial = () => ({
   arcade: {
     sessions: [],
     settings: {
-      source: "experience",
+      source: "everything",
       category: "all",
       difficulty: "normal",
       roman: "off",

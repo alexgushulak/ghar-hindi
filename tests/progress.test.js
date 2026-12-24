@@ -76,6 +76,10 @@ test("guided lessons and quick sessions have usable decks", () => {
   assert.equal(c.levels.length, 8);
   for (const level of c.levels) {
     assert.equal(level.lessons.length, 3);
+    const practiceIds = level.lessons
+      .flatMap((l) => l.cardIds)
+      .filter((id) => c.words.find((w) => w.id === id)?.cat !== "Phrases");
+    assert.ok(new Set(practiceIds).size >= 10, level.title);
     for (const lesson of level.lessons) {
       assert.ok(lesson.prompt && lesson.hi && lesson.ro);
       assert.ok(lesson.cardIds.every((id) => ids.has(id)));

@@ -245,7 +245,10 @@
             "hom_keyq",
             "sentence_020_tum",
             "sentence_020_aap",
-            "sentence_022_tum"
+            "sentence_022_tum",
+            "hom_kitchen",
+            "res_plate",
+            "res_spoon"
           ]
         }
       ]
@@ -278,7 +281,11 @@
             "fri_where",
             "fri_come",
             "fri_see",
-            "sentence_051_tum"
+            "sentence_051_tum",
+            "fri_plan",
+            "fri_movie",
+            "fri_message",
+            "tomeet"
           ]
         },
         {
